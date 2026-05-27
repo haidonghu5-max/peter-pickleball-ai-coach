@@ -5,8 +5,11 @@ import {
   Bot,
   CheckCircle2,
   Dumbbell,
+  Home,
   MessageCircle,
   Minus,
+  PawPrint,
+  Play,
   Plus,
   RefreshCw,
   Send,
@@ -48,6 +51,10 @@ type RuleTopic = {
 };
 
 type StudentLevel = 'basic' | 'middle' | 'strong';
+
+type AppPage = 'home' | 'pickles';
+
+type PicklesScene = 'first' | 'second';
 
 type DesignerGame = {
   levelLabel: string;
@@ -248,7 +255,115 @@ const speakPeter = (text: string) => {
   window.speechSynthesis.speak(utterance);
 };
 
+type PicklesAnimationPageProps = {
+  onBack: () => void;
+  scene: PicklesScene;
+  setScene: (scene: PicklesScene) => void;
+};
+
+function PicklesAnimationPage({ onBack, scene, setScene }: PicklesAnimationPageProps) {
+  const isFirstScene = scene === 'first';
+  const narration = isFirstScene
+    ? '球还没落地，不能冲进厨房区哦！'
+    : '球落地后，就可以进入厨房区啦！';
+
+  return (
+    <main className="app-shell pickles-shell">
+      <nav className="app-nav" aria-label="页面导航">
+        <button type="button" onClick={onBack}>
+          <Home size={17} />
+          返回首页
+        </button>
+        <button className="active" type="button">
+          <PawPrint size={17} />
+          Pickles 动画课
+        </button>
+      </nav>
+
+      <section className="pickles-hero">
+        <div>
+          <p className="eyebrow">厨房区规则动画</p>
+          <h1>Pickles 小狗学会等球落地</h1>
+          <p className="hero-text">两幕小故事，让同学一眼看懂：球没落地不能冲进厨房区，球落地后就可以进入。</p>
+        </div>
+        <div className="pickles-peter-tip" aria-live="polite">
+          <span className="mini-peter-ball" aria-hidden="true" />
+          <div>
+            <p>Peter 旁白</p>
+            <strong>{narration}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className={`animation-stage scene-${scene}`} aria-label="Pickles 厨房区规则动画">
+        <div className="scene-controls" role="group" aria-label="选择故事幕">
+          <button className={isFirstScene ? 'active' : ''} type="button" onClick={() => setScene('first')}>
+            <Play size={16} />
+            第一幕：别急着冲
+          </button>
+          <button className={!isFirstScene ? 'active' : ''} type="button" onClick={() => setScene('second')}>
+            <Play size={16} />
+            第二幕：等球落地
+          </button>
+        </div>
+
+        <div className="court-card">
+          <div className="court-label start-label">Pickles 起点</div>
+          <div className="court-label kitchen-label">厨房区</div>
+          <div className="kitchen-zone" />
+          <div className="kitchen-red-line">
+            <span>厨房区红线</span>
+          </div>
+          <div className="net-line" />
+
+          <div className="pickleball-motion" aria-label="匹克球">
+            <span className="pickleball-hole one" />
+            <span className="pickleball-hole two" />
+            <span className="pickleball-hole three" />
+          </div>
+
+          <div className="bounce-mark" aria-hidden="true">
+            落地
+          </div>
+
+          <div className="red-stop-sign" aria-hidden="true">
+            停
+          </div>
+
+          <div className="pickles-dog" aria-label="小狗 Pickles">
+            <span className="dog-tail" />
+            <span className="dog-body" />
+            <span className="dog-head">
+              <span className="dog-ear" />
+              <span className="dog-eye" />
+              <span className="dog-nose" />
+            </span>
+            <span className="dog-leg front" />
+            <span className="dog-leg back" />
+            <span className="dog-name">Pickles</span>
+          </div>
+        </div>
+
+        <div className="story-card">
+          <div>
+            <span>{isFirstScene ? '第一幕' : '第二幕'}</span>
+            <h2>{isFirstScene ? 'Pickles 想冲进厨房区截击' : 'Pickles 等球落地再进入厨房区'}</h2>
+          </div>
+          <p>
+            {isFirstScene
+              ? '匹克球还在空中，Pickles 刚想冲线，红线马上亮起来提醒它停下。'
+              : '这一次，匹克球先弹到地面，Pickles 再跑进厨房区，红线没有阻止它。'}
+          </p>
+          <strong>{narration}</strong>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function App() {
+  const [activePage, setActivePage] = useState<AppPage>('home');
+  const [picklesScene, setPicklesScene] = useState<PicklesScene>('first');
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 1, role: 'peter', text: '我是 Peter，一颗会观察课堂的匹克球。今天想练发球、接球，还是来个小游戏？' },
     { id: 2, role: 'student', text: 'Peter，我发球总是太高。' },
@@ -376,8 +491,29 @@ function App() {
     setClassReport(buildStudentFeedback(mostImprovedStudent));
   };
 
+  if (activePage === 'pickles') {
+    return (
+      <PicklesAnimationPage
+        onBack={() => setActivePage('home')}
+        scene={picklesScene}
+        setScene={setPicklesScene}
+      />
+    );
+  }
+
   return (
     <main className="app-shell">
+      <nav className="app-nav" aria-label="页面导航">
+        <button className="active" type="button">
+          <Home size={17} />
+          Peter 首页
+        </button>
+        <button type="button" onClick={() => setActivePage('pickles')}>
+          <PawPrint size={17} />
+          Pickles 动画课
+        </button>
+      </nav>
+
       <section className="hero-panel">
         <div className="hero-copy">
           <p className="eyebrow">小学匹克球 AI 助教</p>
