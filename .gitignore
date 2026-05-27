@@ -1,0 +1,11 @@
+node_modules
+dist
+.npm-cache
+artifacts
+.git
+_git
+*.tsbuildinfo
+vite-*.log
+.env.local
+.DS_Store
+npm-debug.log*
